@@ -1,14 +1,20 @@
-# Free Wheel Strategy Google Sheet Tracker
+# Free Wheel Strategy Google Sheet
 
-A free Google Sheet for tracking the wheel. Log a cash-secured put or covered call in 5 cells, and every row draws a live chart of what that contract was worth, day by day.
+A free Google Sheet for tracking the wheel. Log a cash-secured put or covered call in 5 cells, and every row draws a live chart of what that contract was worth, day by day, right in the cell with `=IMAGE()`.
 
-![DITM Wheel Strategy Tracker with live option charts on every row](wheel-tracker-preview.png)
+![DITM Wheel Strategy Tracker with a live option chart on every row](wheel-tracker-preview.png)
 
-**[Get the sheet on deepinthe.money/wheel-tracker](https://deepinthe.money/wheel-tracker)** · **[Make a copy in Google Sheets](https://docs.google.com/spreadsheets/d/1W_P2RJ6Wwm1rRKTWx0wuukM3uwmJ8TDjgFByf_0eOfI/copy)**
+**[Get the sheet at deepinthe.money/wheel-tracker](https://deepinthe.money/wheel-tracker)** · **[Make a copy in Google Sheets](https://docs.google.com/spreadsheets/d/1W_P2RJ6Wwm1rRKTWx0wuukM3uwmJ8TDjgFByf_0eOfI/copy)** · **[Watch the 60-second walkthrough](https://youtu.be/ZL5o9xF1aS4)**
 
 ## What it does
 
 Most wheel spreadsheets track premium and cost basis. This one also shows what each put or call did over time while you held it.
+
+Your broker shows what a trade is worth right now. A payoff chart looks forward, from now to expiration. [deepinthe.money](https://deepinthe.money) shows the other half: from when the option started trading up to now. The Live Chart column puts that chart on every row of your sheet.
+
+This is what one `=IMAGE()` formula draws, the SPY $600 put that expired Dec 18, 2026:
+
+![Chart of the SPY Dec 18, 2026 $600 short put, day by day](https://deepinthe.money/preview/strategy/SPY_-1P600-261218.png)
 
 **Log a trade in 5 cells:** `Ticker`, `P/C`, `Strike`, `Expiry`, `Open Credit` (premium per share). `Qty` counts as 1 and `Action` counts as Sell when left blank, so a normal cash-secured put or covered call needs no dropdowns. Open Date, Close Date, Close Debit, Fees, Outcome and Notes are optional.
 
@@ -20,14 +26,12 @@ Most wheel spreadsheets track premium and cost basis. This one also shows what e
 - **DTE** and **Days Held**.
 - **Collateral**: strike x 100 x qty for short puts.
 - **Net P/L**, **ROC** and **Annualized** return.
-- **Replay**: a link that opens the position on deepinthe.money.
-- **Live Chart (DITM)**: a chart of what that contract was worth, day by day, drawn right in the row with `=IMAGE()`.
+- **Replay**: a link that opens the position on deepinthe.money, where you can step through any day.
+- **Live Chart (DITM)**: the chart of what that contract was worth, day by day.
 
 A summary bar across the top totals premium collected, realized P/L, open collateral, average annualized return, win rate and open positions.
 
 **Ticker Summary tab:** every ticker lists itself with premium collected, shares assigned, effective cost basis after premium, live price and total wheel P/L. Nothing to type.
-
-Your broker shows what a trade is worth right now. A payoff chart looks forward, from now to expiration. deepinthe.money shows the other half: from when the option started trading up to now.
 
 ## Setup
 
@@ -35,34 +39,63 @@ Your broker shows what a trade is worth right now. A payoff chart looks forward,
 2. If the Live Chart column shows `#REF!`, click **Allow access** once on the yellow bar so your copy can load chart images.
 3. Overwrite the 6 example rows (rows 7-12) with your own trades.
 
-## Add a live option chart to any Google Sheet
+## `=IMAGE()` formula cheat sheet
 
-One formula puts the chart in a cell.
+One formula puts an option chart in any cell of any Google Sheet.
 
-**One contract, typed out** (1 short NVDA $130 put, Jan 15 2027):
+### One short put
+
+The SPY $600 put, expired Dec 18, 2026:
 
 ```
-=IMAGE("https://deepinthe.money/preview/strategy/NVDA_-1P130-270115.png", 1)
+=IMAGE("https://deepinthe.money/preview/strategy/SPY_-1P600-261218.png", 1)
 ```
 
-The file name reads ticker, quantity, P or C, strike, and expiry as YYMMDD: `NVDA_-1P130-270115` is 1 short NVDA put at the $130 strike, expiring Jan 15, 2027. The `-` before the quantity means short.
+### One covered call
 
-**Built from your row's cells** (row 2: A = Ticker, B = P/C, C = Strike, D = Expiry; assumes 1 short contract). Fill it down:
+100 MSFT shares plus 1 short $400 call, expired Apr 17, 2026:
+
+```
+=IMAGE("https://deepinthe.money/preview/strategy/MSFT_100S_-1C400-260417.png", 1)
+```
+
+### Reading the file name
+
+`SPY_-1P600-261218` is ticker, quantity, P or C, strike, and expiry as YYMMDD: 1 short SPY put at the $600 strike, expiring Dec 18, 2026.
+
+- The `-` before the quantity means short. Drop it for a long option.
+- `100S` before the short call makes it a covered call.
+- A half-dollar strike is written as is (`47.5`), as long as that contract is listed.
+
+### Built from your row's cells
+
+Row 2 has A = Ticker, B = P/C, C = Strike, D = Expiry, and you sold 1 contract. Fill it down:
 
 ```
 =IF(OR(A2="",B2="",C2="",D2=""),"",IMAGE("https://deepinthe.money/preview/strategy/"&UPPER(TRIM(A2))&"_-1"&UPPER(LEFT(B2,1))&IF(C2=INT(C2),TEXT(C2,"0"),TEXT(C2,"0.##"))&"-"&TEXT(D2,"yymmdd")&".png",1))
 ```
 
-`UPPER(TRIM(...))` fixes lowercase tickers, and `TEXT(C2,"0.##")` drops trailing zeros on the strike (`47.50` becomes `47.5`). Swap the column letters to match your sheet.
+`UPPER(TRIM(...))` fixes lowercase tickers, and `TEXT(C2,"0.##")` drops trailing zeros on the strike (`47.50` becomes `47.5`). Swap the column letters to match your sheet. This is how the Live Chart column in the template works.
 
-- The first time, Google Sheets asks you to click **Allow access** once before `=IMAGE()` loads outside images.
-- Charts use end-of-day marks, not your broker's fills.
+### Rolled trades
 
-## Rolled trades
+Rolled positions are supported too. A rolled trade adds a `?steps=` part to the image URL, and the chart draws the whole sequence on one chart.
 
-The first example row is a SPY short put rolled down and sized up twice: 1x $650P -> 2x $630P -> 3x $600P. Its chart draws the whole sequence as one line, [rolls included](https://deepinthe.money/strategy-builder/SPY_-1P650-270319?steps=260225_260320~1P650-270319~-2P630-270319_260330~2P630-270319~-3P600-270617).
+An MSFT covered call, rolled up and out twice and called away on May 29, 2026:
 
-To chart your own roll, open the row's replay link, build the roll on deepinthe.money, and paste its `steps=...` into that row's Replay and Live Chart formulas. For P/L, enter the total credit across all legs as Open Credit and the final buyback as Close Debit.
+```
+=IMAGE("https://deepinthe.money/preview/strategy/MSFT_100S_-1C400-260417.png?steps=260330_260414~1C400-260417~-1C410-260501_260429~1C410-260501~-1C440-260529_260529~AC440-260529", 1)
+```
+
+![Chart of the MSFT covered call rolled up and out twice, Mar 30 to May 29, 2026](https://deepinthe.money/preview/strategy/MSFT_100S_-1C400-260417.png?steps=260330_260414~1C400-260417~-1C410-260501_260429~1C410-260501~-1C440-260529_260529~AC440-260529)
+
+[Open this replay on deepinthe.money](https://deepinthe.money/strategy-builder/MSFT_100S_-1C400-260417?steps=260330_260414~1C400-260417~-1C410-260501_260429~1C410-260501~-1C440-260529_260529~AC440-260529)
+
+How `steps=` reads: the opening date comes first (`260330`), then each later order as `_YYMMDD~` followed by the legs closed and opened that day, separated by `~`. Here the $400 call was bought back and the $410 call sold on Apr 14, rolled again to the $440 call on Apr 29, and the shares were called away (`AC440-260529`) on May 29.
+
+You don't have to write `steps=` by hand. Build the roll on [deepinthe.money](https://deepinthe.money/strategy-builder) by clicking later days on the chart, then copy the `steps=...` part from the address bar into the image URL.
+
+In the template, the first example row is a SPY short put rolled down and sized up twice: 1x $650P -> 2x $630P -> 3x $600P, charted the same way. That position is still open, so its chart and P/L change until it expires (Mar 19, 2027). To chart your own roll in the sheet, paste its `steps=...` into that row's Replay and Live Chart formulas. For P/L, enter the total credit across all legs as Open Credit and the final buyback as Close Debit.
 
 ## Adjusted cost basis
 
@@ -76,10 +109,16 @@ That counts every cash-secured put sold before assignment, credits or debits fro
 
 ## Good to know
 
-- Stock prices come from `GOOGLEFINANCE` and can be delayed.
+- The first time, Google Sheets asks you to click **Allow access** once before `=IMAGE()` loads outside images.
 - Charts can take up to 6 hours to refresh.
 - A wrong ticker, strike or expiry shows a generic deepinthe.money card instead of a chart.
-- Half-dollar strikes work as long as that contract is listed.
+- Stock prices from `GOOGLEFINANCE` can be delayed.
+
+## More
+
+- [How to get option price history in Google Sheets with `=IMAGE()`](https://deepinthe.money/learn/option-price-in-google-sheets)
+- [How to track rolled puts and adjusted cost basis on the wheel](https://deepinthe.money/learn/track-rolled-puts-wheel-cost-basis)
+- [Wheel strategy example: an MSFT wheel with every roll](https://deepinthe.money/learn/wheel-strategy-example-msft)
 
 ## License
 
